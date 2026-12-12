@@ -134,19 +134,20 @@ test("login uses only the dedicated secure store while transcript and API key mo
   assert.ok(!authorized(undefined, "fixture"));
 });
 
-test("SDK environment forwards the traffic opt-out without inheriting server secrets or startup hooks", () => {
+test("SDK sessions disable nonessential traffic by default without inheriting server secrets or startup hooks", () => {
   for (const mode of ["api-key", "claude-login"]) {
     const env = sessionEnvironment({
       HEYCLAUDE_AUTH_MODE: mode, CLAUDE_CONFIG_DIR: "/managed/claude-config", PATH: "/bin",
-      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", HEYCLAUDE_TOKEN: "fixture-server-token",
-      NODE_OPTIONS: "--require /untrusted-hook", CLAUDE_CODE_UNRECOGNIZED_SETTING: "not-whitelisted",
+      HEYCLAUDE_TOKEN: "fixture-server-token", NODE_OPTIONS: "--require /untrusted-hook",
+      CLAUDE_CODE_UNRECOGNIZED_SETTING: "not-whitelisted",
     }, "/session", "fixture-client-key", "http://127.0.0.1:1234");
     assert.equal(env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, "1");
     assert.equal(env.HEYCLAUDE_TOKEN, undefined);
     assert.equal(env.NODE_OPTIONS, undefined);
     assert.equal(env.CLAUDE_CODE_UNRECOGNIZED_SETTING, undefined);
   }
-  assert.equal(sessionEnvironment({}, "/session", "fixture-client-key", undefined).CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, undefined);
+  const empty = sessionEnvironment({ CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "" }, "/session", "fixture-client-key", undefined);
+  assert.equal(empty.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, "1");
 });
 
 test("the bundled CLI finds a dedicated login without copying credentials into a session", { timeout: 15_000 }, async () => {

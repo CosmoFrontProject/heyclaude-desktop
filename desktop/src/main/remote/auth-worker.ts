@@ -179,7 +179,7 @@ const createScreen = ${createScreen.toString()};
 const setupRejected = ${setupRejected.toString()}, setupDetail = ${setupDetail.toString()}, setupShape = ${setupShape.toString()};
 ` + String.raw`
 const [action, cli] = process.argv.slice(1), dir = process.env.CLAUDE_CONFIG_DIR;
-const env = { ...process.env };
+const env = { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
 delete env.CLAUDE_CODE_OAUTH_TOKEN;
 function auth() {
   if (action === 'status') {

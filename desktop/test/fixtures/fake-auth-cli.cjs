@@ -2,6 +2,7 @@
 const fs = require("node:fs"), path = require("node:path");
 const dir = process.env.CLAUDE_CONFIG_DIR;
 const local = name => path.join(dir, name);
+if (process.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC !== "1") process.exit(8);
 if (process.env.ANTHROPIC_API_KEY || dir !== process.env.CLAUDE_SECURESTORAGE_CONFIG_DIR || !path.isAbsolute(process.env.HOME)) process.exit(8);
 fs.writeFileSync(local("auth-env.json"), JSON.stringify({home: process.env.HOME, config: dir}));
 const legacy = local(".credentials.json");

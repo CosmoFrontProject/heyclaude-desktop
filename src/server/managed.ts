@@ -150,8 +150,7 @@ export function sessionEnvironment(env: NodeJS.ProcessEnv, home: string, apiKey:
     ANTHROPIC_BASE_URL: baseUrl,
     CLAUDE_AGENT_SDK_CLIENT_APP: `heyclaude/${SERVER_VERSION}`,
     CLAUDE_CODE_ENABLE_TASKS: "false",
-    // SDK options.env replaces the inherited environment. Preserve this
-    // explicit opt-out without inheriting arbitrary server variables.
-    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC,
+    // Disable Claude Code telemetry, error reporting and auto-updates for sessions and catalog probes.
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   };
 }
