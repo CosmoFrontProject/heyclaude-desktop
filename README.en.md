@@ -6,13 +6,13 @@
   <strong><a href="https://github.com/CosmoFrontProject/heyclaude-releases/releases/latest">Download&nbsp;↗</a></strong> &middot; <a href="#quick-start">Setup</a> &middot; <a href="#run-from-source">Develop</a> &middot; <a href="https://github.com/CosmoFrontProject/heyclaude-releases/blob/main/Guide.en.md">Guide</a>
 </p>
 
-**heyClaude** brings Claude Code to the project already open on your Windows PC or Mac. The Claude Agent SDK runs on a Linux server that you connect to over SSH. File edits and commands run on your computer, using your existing dependencies and test environment. There's no need to copy the whole project to the server.
+**Use Claude Code over SSH without moving your repo or reinstalling your project dependencies on the server.**
 
-> Add a “Remember me” checkbox to the login form. Show me the diff and wait for my approval before running the tests.
+Connect **heyClaude** to a Linux server and open the same folder you use in your editor. Claude can work with changes you’ve saved, even before you commit. When it runs `npm test`, it uses the dependencies already installed on your Windows PC or Mac.
 
-Review the diff beside the conversation. With **Ask every time** selected, you can approve `npm test` from your paired phone after you leave your desk.
+[![The desktop app shows the chat beside a change to the local file src/login.html. The interface is in Chinese.](docs/images/changes.png)](docs/images/changes.png)
 
-[![The desktop app shows the chat alongside a one-line change to src/login.html and a per-file undo action. The interface is in Chinese.](docs/images/changes.png)](docs/images/changes.png)
+<p align="center"><sub>Review the diff alongside the conversation and undo edits one file at a time.</sub></p>
 
 ## Quick start
 
@@ -41,7 +41,7 @@ Click **Save and connect** (保存并连接). For a self-managed host, follow th
 
 ## Data and permissions
 
-Your **computer** handles file tools, shell commands and the approval UI. Your **server** runs Claude Code, stores session history and talks to the model provider. Messages and tool results can include source code, command output and screenshots. Choose a trusted host and a narrow project folder.
+Your **computer** handles file tools, shell commands and the approval UI. Your **server** runs the Claude Agent SDK, stores session history and talks to the model provider. Messages and tool results can include source code, command output and screenshots. Choose a trusted host and a narrow project folder.
 
 File tools stay inside the workspace. Shell commands can reach outside it. The Changes panel can undo direct file edits only. Save a Git checkpoint before starting. Try **Ask every time** (每次询问) first. Native Auto and Bypass can run operations without prompting. [Permission guide](https://github.com/CosmoFrontProject/heyclaude-releases/blob/main/Guide.en.md#choose-an-approval-mode) · [Threat model (中文)](docs/threat-model.md)
 

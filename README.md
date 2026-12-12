@@ -6,13 +6,13 @@
   <strong><a href="https://github.com/CosmoFrontProject/heyclaude-releases/releases/latest">下载&nbsp;↗</a></strong> &middot; <a href="#快速开始">快速开始</a> &middot; <a href="#从源码运行">源码运行</a> &middot; <a href="docs/handbook.md">开发手册</a>
 </p>
 
-**heyClaude** 让你在 Windows 或 Mac 上用 Claude Code 处理本地项目。Claude Agent SDK 运行在 Linux 服务器上，电脑通过 SSH 连接。你可以沿用本机的编辑器、依赖和测试环境，无需先把整个项目复制到服务器。
+**用远程 Claude Code，不用搬项目，也不用在服务器上重装依赖。**
 
-> 给登录页加一个「记住我」选项。先让我看改动，等我确认后再跑测试。
+在 Windows 或 Mac 上，用 **heyClaude** 通过 SSH 连上 Linux 服务器，再选中本机项目文件夹。刚保存、还没提交的代码，Claude 就能接着改。让它运行 `npm test`，用的也是你电脑上配好的环境。
 
-在对话旁边看代码差异。切到「每次询问」后，收到 `npm test` 的审批请求，即使离开书桌，也可以在配对的手机上决定是否运行。
+[![heyClaude 桌面端左侧显示对话，右侧显示本机文件 src/login.html 的改动](docs/images/changes.png)](docs/images/changes.png)
 
-[![heyClaude 桌面端并排显示对话和 src/login.html 的改动，可按文件撤销](docs/images/changes.png)](docs/images/changes.png)
+<p align="center"><sub>右侧的「改动」面板显示本地文件的差异。你可以逐个文件撤销 Claude 的编辑。</sub></p>
 
 ## 快速开始
 
@@ -39,7 +39,7 @@
 
 ## 数据和权限
 
-**电脑** 负责文件工具、命令和审批界面。**服务器** 运行 Claude Code，保留会话记录并向模型服务发送请求。消息和工具结果会经过服务器，可能包含代码、命令输出和截图。请选择可信的主机，只授权必要的文件夹。
+**电脑** 负责文件工具、命令和审批界面。**服务器** 运行 Claude Agent SDK，保留会话记录并向模型服务发送请求。消息和工具结果会经过服务器，可能包含代码、命令输出和截图。请选择可信的主机，只授权必要的文件夹。
 
 文件工具受工作区限制，Shell 命令可以访问工作区以外的路径。「改动」面板只能撤销文件工具的编辑。建议先用 Git 保存基线，用「每次询问」了解审批流程。原生 Auto 和 Bypass 可能直接执行操作。[审批模式](docs/handbook.md#审批模式) · [风险与限制](docs/threat-model.md)
 
