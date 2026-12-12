@@ -1,0 +1,31 @@
+name: Windows desktop client
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", "src/**", "test/windows-client.test.ts", "scripts/build-server.mjs", "package*.json", ".github/workflows/test-windows.yml"]
+  pull_request:
+    paths: ["desktop/**", "src/**", "test/windows-client.test.ts", "scripts/build-server.mjs", "package*.json", ".github/workflows/test-windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: node --import tsx --test test/windows-client.test.ts
+      - run: npm run typecheck
+        working-directory: desktop
+      - run: npm run package
+        working-directory: desktop
+      - run: node test/windows.e2e.cjs dist-app/heyClaude-win32-x64/heyClaude.exe
+        working-directory: desktop

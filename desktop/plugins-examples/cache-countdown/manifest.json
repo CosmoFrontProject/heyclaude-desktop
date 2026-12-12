@@ -1,0 +1,9 @@
+{
+  "id": "cache-countdown",
+  "name": "缓存倒计时",
+  "version": "0.1.0",
+  "api": 0,
+  "description": "显示最近结束一轮的在线会话的五分钟缓存倒计时。",
+  "permissions": ["session.observe", "ui.statusBar"],
+  "background": "background.js"
+}

@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+const args=process.argv.slice(2), root=path.join(os.homedir(),'.fake-relay');
+fs.mkdirSync(root,{recursive:true});
+fs.appendFileSync(path.join(root,'argv.jsonl'),JSON.stringify(args)+'\n');
+function fail(message){process.stderr.write(message+'\n');process.exit(1);}
+if(process.env.FAKE_RELAY_INSIDE==='1')fail('relay-client refuses inside app namespace');
+if(args[0]!=='app'||!['exec','cleanup'].includes(args[1]))fail('invalid command');
+const opts={}, separator=args.indexOf('--'), end=separator<0?args.length:separator;
+for(let i=2;i<end;i+=2){if(!args[i].startsWith('--')||!args[i+1]||opts[args[i]]!==undefined)fail('invalid flags');opts[args[i]]=args[i+1];}
+const auth=opts['--name']==='heyclaude-auth';
+const expected={'--name':auth?'heyclaude-auth':'heyclaude','--subnet':auth?'10.252.254.68/30':'10.252.254.64/30','--tcp-port':auth?'18467':'18465','--udp-port':auth?'18468':'18466','--mark':auth?'0x4773':'0x4772','--table-id':auth?'42773':'42772','--rule-priority':auth?'12773':'12772'};
+for(const [key,value]of Object.entries(expected))if(key==='--mark'?Number(opts[key])!==Number(value):opts[key]!==value)fail('invalid reserved network flag '+key);
+for(const key of Object.keys(opts))if(!(key in expected)&&!['--config','--user','--workdir'].includes(key))fail('unexpected option '+key);
+const active=path.join(root,opts['--name']+'.active'), cleared=path.join(root,opts['--name']+'.cleared');
+if(args[1]==='cleanup'){
+  if(fs.existsSync(active)){try{process.kill(Number(fs.readFileSync(active,'utf8')),0);fail('app still running');}catch{}}
+  fs.rmSync(active,{force:true});fs.writeFileSync(cleared,'1');process.exit(0);
+}
+if(!path.isAbsolute(opts['--config']??'')||!path.isAbsolute(opts['--workdir']??'')||!opts['--user']||!path.isAbsolute(args[separator+1]??''))fail('invalid exec paths');
+let mode=process.env.FAKE_RELAY_MODE??'';try{mode=fs.readFileSync(path.join(root,'mode'),'utf8').trim();}catch{}
+if(mode==='unreachable')fail('relay not reachable: fixture private detail must never reach UI');
+if(mode==='policy')fail('policy refused: fixture private detail must never reach UI');
+if(mode==='leftovers'&&!fs.existsSync(cleared))fail('preflight refused: leftovers for '+opts['--name']);
+if(fs.existsSync(active)){try{process.kill(Number(fs.readFileSync(active,'utf8')),0);fail('preflight refused: app still running');}catch{}fs.rmSync(active,{force:true});}
+// app exec preserves stdin and adjusts the account. Deliberately poison inherited credentials;
+// heyClaude must build its child environment from its private files instead.
+const env={...process.env,HOME:os.homedir(),USER:opts['--user'],LOGNAME:opts['--user'],FAKE_RELAY_INSIDE:'1',ANTHROPIC_API_KEY:'inherited-fixture-must-be-removed'};
+const child=spawn(args[separator+1],args.slice(separator+2),{env,cwd:opts['--workdir'],stdio:'inherit'});
+fs.writeFileSync(active,String(process.pid));
+for(const signal of ['SIGTERM','SIGINT','SIGHUP'])process.on(signal,()=>child.kill(signal));
+function clean(){fs.rmSync(active,{force:true});}
+process.on('exit',clean);child.on('error',()=>process.exit(1));child.on('exit',(code,signal)=>process.exit(code??(signal?1:0)));

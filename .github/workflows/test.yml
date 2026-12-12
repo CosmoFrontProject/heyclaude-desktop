@@ -1,0 +1,70 @@
+name: Source checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+  SHELL: /bin/sh
+
+jobs:
+  check:
+    name: Repository, builds and offline regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node scripts/check.mjs
+      - name: Install locked dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm --prefix desktop ci --ignore-scripts --no-audit
+      - name: Check types and build both components
+        run: |
+          npm run typecheck
+          npm --prefix desktop run typecheck
+          npm run build:server
+          npm --prefix desktop run build
+      - name: Server and SDK integration points
+        run: node --import tsx --test test/monitor-buffering.test.ts test/oauth-token.test.ts test/sdk-guards.test.ts
+      - name: Connections, credential handling and log redaction
+        working-directory: desktop
+        run: |
+          node --import tsx --import ./test/fixtures/host-path.mjs --test \
+            test/connections.test.ts test/connection-diagnostics.test.ts \
+            test/credential-reminder.test.ts test/feedback.test.ts
+          node --import tsx --import ./test/fixtures/host-path.mjs --test \
+            --test-name-pattern='^connection log is owner-only' test/remote-tunnel.test.ts
+      - name: Dependency audit
+        run: |
+          npm audit --audit-level=high
+          npm --prefix desktop audit --audit-level=high
+
+  offline:
+    name: Full offline suites
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci && npm --prefix desktop ci
+      - run: npm test
+      - run: npm --prefix desktop test

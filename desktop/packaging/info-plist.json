@@ -1,0 +1,7 @@
+{
+  "NSDesktopFolderUsageDescription": "你把“桌面”里的文件夹选作工作区后，heyClaude 要访问它，Claude 才能在这台电脑上读写其中的文件、运行命令。只用于你选定的工作区；读到的内容会发给你连接的服务器上的 Claude。",
+  "NSDocumentsFolderUsageDescription": "你把“文稿”里的文件夹选作工作区后，heyClaude 要访问它，Claude 才能在这台电脑上读写其中的文件、运行命令。只用于你选定的工作区；读到的内容会发给你连接的服务器上的 Claude。",
+  "NSDownloadsFolderUsageDescription": "你把“下载”里的文件夹选作工作区后，heyClaude 要访问它，Claude 才能在这台电脑上读写其中的文件、运行命令。只用于你选定的工作区；读到的内容会发给你连接的服务器上的 Claude。",
+  "NSRemovableVolumesUsageDescription": "你把移动硬盘或 U 盘上的文件夹选作工作区后，heyClaude 要访问它，Claude 才能在这台电脑上读写其中的文件、运行命令。只用于你选定的工作区；读到的内容会发给你连接的服务器上的 Claude。",
+  "NSNetworkVolumesUsageDescription": "你把网络磁盘上的文件夹选作工作区后，heyClaude 要访问它，Claude 才能在这台电脑上读写其中的文件、运行命令。只用于你选定的工作区；读到的内容会发给你连接的服务器上的 Claude。"
+}

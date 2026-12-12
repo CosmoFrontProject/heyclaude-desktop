@@ -1,0 +1,35 @@
+{
+  "name": "heyclaude",
+  "version": "1.0.0",
+  "description": "Claude Code on a Linux server over SSH, with tools running on your Windows PC or Mac.",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "server": "tsx src/server/server.ts",
+    "client": "tsx src/client/cli.ts",
+    "typecheck": "tsc -p .",
+    "build:server": "node scripts/build-server.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.322",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "6.5.438",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CosmoFrontProject/heyclaude-desktop.git"
+  }
+}
