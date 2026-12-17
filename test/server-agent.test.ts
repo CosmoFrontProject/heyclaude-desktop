@@ -225,6 +225,8 @@ test("SDK delegates with only local tools, attributes results, and interrupts ch
       assert.match(systemInstructions, /Timed out waiting for the client/);
       assert.match(systemInstructions, /side effects on that computer are unknown/);
       assert.match(systemInstructions, /Do not blindly rerun commands with side effects/);
+      assert.match(systemInstructions, /Reply in the language the user types in/);
+      assert.match(systemInstructions, /compaction summaries are often English; they do not change it/);
     });
     await workspace.close();
   } finally {

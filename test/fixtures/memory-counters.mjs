@@ -9,6 +9,8 @@ fs.readFileSync = function (file, ...args) {
   if (file === "/proc/meminfo") return "MemAvailable: 4194304 kB";
   if (file === "/sys/fs/cgroup/memory.max") return String(2 * 1024 ** 3);
   if (file === "/sys/fs/cgroup/memory.current") return read(path.join(process.env.HOME, "memory-current"), "utf8");
+  // On a Linux runner the real memory.stat exists; its page cache would be subtracted from the fake counter above.
+  if (file === "/sys/fs/cgroup/memory.stat") return "inactive_file 0\n";
   if (/^\/proc\/\d+\/status$/.test(file)) return "VmRSS: 204800 kB";
   if (/^\/proc\/\d+\/task\/1\/children$/.test(file)) return "";
   return read.call(this, file, ...args);

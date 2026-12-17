@@ -330,6 +330,12 @@ try {
   await page.getByText(/获取于/).waitFor();
   check("start page retains this server's quota snapshot", !!await page.locator(".quota-details").count());
   await tid("context-meter").click();
+  // The start page arrives from the main process; typing before it does lands in the busy conversation's composer
+  // and queues the text there (seen on the slower Linux runner).
+  const openStartPage = async () => {
+    await tid("new-session").click();
+    await page.getByRole("button", { name: "工作文件夹" }).waitFor();
+  };
   const newQuotaTurn = async (prompt: string) => {
     await tid("composer-input").fill(prompt);
     await tid("composer-input").press("Enter");
@@ -348,7 +354,7 @@ try {
   await send("核对实验结果");
   await waitFor("first conversation working in background", async () => !!finishTurn && await tid("interrupt").isVisible());
   refusedOnce = true;
-  await tid("new-session").click();
+  await openStartPage();
   await newQuotaTurn("重试后打开的会话");
   const card = page.getByRole("region", { name: "服务器内存不足" });
   await card.waitFor();
@@ -421,7 +427,7 @@ try {
   holdTurn = true;
   await send("先处理这条");
   await waitFor("第一轮运行中", async () => !!finishTurn);
-  await tid("new-session").click();
+  await openStartPage();
   await newQuotaTurn("等一个名额");
   const queueLabel = "排队中，下一个就轮到";
   const sidebarClock = page.locator(".session-row.active .queue-clock");
